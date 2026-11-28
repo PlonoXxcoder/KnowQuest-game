@@ -2300,16 +2300,7 @@
     // que les réponses du bas soient masquées) et défile vers la bonne réponse.
     function setBannerOpen(open) {
       if (open) Motion.reading(false);
-      const scr = document.getElementById('scrQuiz');
-      if (scr) scr.classList.toggle('banner-open', open);
-      if (open) {
-        setTimeout(() => {
-          const target = document.querySelector('#qAnswers .correct') ||
-                         document.querySelector('#qAnswers .tf-btn.correct') ||
-                         document.getElementById('qAnswers')?.lastElementChild;
-          if (target) target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        }, 350);
-      }
+      QuizFeedback.setOpen(open);
     }
     // Version du schéma du profil : incrémenter à chaque changement de
     // structure de P et ajouter la migration correspondante dans migrateProfile().

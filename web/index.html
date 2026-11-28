@@ -1453,12 +1453,26 @@
       transform: translateY(0);
     }
 
-    /* Quand la correction est affichée, on réserve sa hauteur pour que les
-       réponses du bas restent visibles (bug mobile : réponses masquées). */
-    #scrQuiz.banner-open .q-body {
-      padding-bottom: 240px;
+    /* La correction participe au layout : aucune réponse sous un panneau. */
+    #scrQuiz .q-body { min-height: 0; scroll-padding: 12px; }
+    #scrQuiz #vBanner { display: none; }
+    #scrQuiz.banner-open .q-footer { display: none; }
+    #scrQuiz.banner-open #vBanner {
+      margin-top: 16px;
+      display: flex;
+      position: relative;
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: none;
+      width: 100%;
+      box-sizing: border-box;
+      overflow: visible;
+      overscroll-behavior: contain;
+      transform: none;
+      transition: none;
+      padding: 12px 20px max(12px, env(safe-area-inset-bottom));
     }
-
+    #scrQuiz #vBanner > * { flex-shrink: 0; }
     /* ===== STYLE RAINBOW (maîtrise quasi parfaite d'une catégorie) ===== */
     @keyframes rainbowShift { to { background-position: 300% 0; } }
     .rainbow-text {
@@ -5974,7 +5988,7 @@
 
   <script src="js/local-config.js?v=aeca07a4"></script>
   <script src="js/motion.js?v=648971f0"></script>
-  <link rel="stylesheet" href="adventure.css?v=98f3a058">
+  <link rel="stylesheet" href="adventure.css?v=ea1a7a1d">
   <link rel="stylesheet" href="avatar-rewards.css?v=307f9ae0">
   <link rel="stylesheet" href="companion.css?v=7c48948b">
 
@@ -5998,7 +6012,7 @@
   <script src="js/avatar-rewards.js?v=ff5d358c"></script>
   <link rel="stylesheet" href="bosses.css?v=1eac3ba2">
   <script src="js/bosses.js?v=1f1ca02b"></script>
-  <script src="js/adventure.js?v=5329d1c9"></script>
+  <script src="js/adventure.js?v=6c5e513e"></script>
   <script src="js/boot.js?v=e1169c01"></script>
   <script src="js/story-rules.js?v=45d1e428"></script>
   <script src="js/chapter-narration.js?v=8bb779a0"></script>
@@ -6070,6 +6084,7 @@
         <div class="road-progress-label" id="roadProgressLabel">0 / 0 étapes</div>
       </div>
       <div class="scr" style="background:var(--bg)">
+        <section id="adventurePanel" class="adventure-panel" aria-label="Progression de l’aventure"></section>
         <div class="nodes-wrap" id="roadWrap">
           <div id="nodesContainer" style="width:100%"></div>
         </div>
@@ -6154,10 +6169,6 @@
         <div id="legendBossCard"></div>
         <div id="eventBannerContainer"></div>
         <div id="weeklyBonusContainer"></div>
-        <details class="adventure-library">
-          <summary>Mon aventure et ses récits</summary>
-          <section id="adventurePanel" class="adventure-panel" aria-label="Progression de l’aventure"></section>
-        </details>
         <div class="section-divider">⚡ Modes Spéciaux <span class="badge-new">NEW</span></div>
         <!-- WEEKLY MISSIONS BUTTON -->
         <div id="weeklyMissionsBtn" onclick="openMissions()"
@@ -6535,11 +6546,6 @@
         </div>
         <div class="q-answers" id="qAnswers"></div>
         <div id="storyErrorStatus" class="story-error-status" hidden></div>
-      </div>
-      <!-- CORRIGÉ : Utilisation de q-footer au lieu de q-body pour fixer le bouton en bas -->
-      <div class="q-footer">
-        <button class="btn-action" id="btnCheck" disabled onclick="handleAction()">Vérifier</button>
-      </div>
       <div class="vbanner" id="vBanner">
         <div class="v-status" id="vStatus">-</div>
         <div class="v-fact" id="vFact">-</div>
@@ -6549,6 +6555,10 @@
           →</button>
         <button class="modal-btn-ghost" id="btnReportQ" style="width:100%;margin-top:6px;padding:7px;font-size:13px"
           onclick="openReportModal()">⚠️ Signaler cette question</button>
+      </div>
+      </div>
+      <div class="q-footer">
+        <button class="btn-action" id="btnCheck" disabled onclick="handleAction()">Vérifier</button>
       </div>
     </div>
 
@@ -7098,7 +7108,8 @@
   <script src="js/companion-reactions.js?v=96c895e0"></script>
   <script src="js/companion-rewards-ui.js?v=b76945ef"></script>
   <script src="js/question-reports.js?v=ec7c3c46"></script>
-  <script src="js/game.js?v=bfe6875e"></script>
+  <script src="js/quiz-feedback.js?v=d271eb51"></script>
+  <script src="js/game.js?v=3bb5ac62"></script>
   <script src="js/revision-short.js?v=68601781"></script>
   <!-- CHARGEZ LE LOADER APRÈS -->
   <script src="data_loader.js?v=2db8ee71"></script>

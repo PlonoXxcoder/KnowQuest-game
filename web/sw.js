@@ -56,6 +56,7 @@ const SHELL = [
   './js/companion-rewards-ui.js',
   './js/revision-short.js',
   './js/boot.js',
+  './js/quiz-feedback.js',
   './js/game.js',
   './js/data-ready.js',
   './js/vendor/globe.gl.min.js',

@@ -70,7 +70,7 @@
     const title=document.createElement('h2');title.textContent=finished?'Le Grand Atlas est restauré':node?.label||'Le gardien du chapitre';
     const count=document.createElement('p');count.className='adventure-count';count.textContent=finished?'Les huit pages ont retrouvé leurs couleurs.':`Chapitre ${index+1} · ${status.fragments}/${status.total} étapes terminées`;
     copy.append(label,title,count);main.append(copy);
-    if(!finished){const play=document.createElement('button');play.className='adventure-play';play.textContent='Jouer';play.onclick=()=>{
+    if(!finished){const play=document.createElement('button');play.className='adventure-play';play.textContent=node?(status.fragments||index||profile.totalQ?'Reprendre l’aventure':'Commencer l’aventure'):'Défier le gardien';play.onclick=()=>{
       if(node&&typeof root.playAdventureStep==='function')root.playAdventureStep(node,road[index]);
       else if(!node&&typeof root.openBossModal==='function')root.openBossModal('boss_ch'+index,index,road[index]);
     };main.append(play);}

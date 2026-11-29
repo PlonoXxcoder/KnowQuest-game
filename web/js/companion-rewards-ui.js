@@ -110,7 +110,8 @@
     const hint = document.createElement('small');
     hint.className = 'cq-preview-hint';
     hint.textContent = 'Il restera dans ta collection d’avatar, ruban Profil.';
-    block.append(label, condition, actions, hint);
+    const preview = root.AvatarRewards.look(avatar || '🦁', resolved);
+    block.append(label, preview, condition, actions, hint);
     host.append(block);
     function markEquipped() { block.dataset.state = 'equipped'; tryBtn.textContent = 'Équipé ✓'; }
     return block;

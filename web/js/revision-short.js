@@ -124,7 +124,19 @@ const RevShort = (() => {
 
   // ---- cycle de vie --------------------------------------------------------
   let sessionActive = false;      // empêche double lancement
-  function start() {
+  // Révision immédiate : seules les erreurs de cette partie sont proposées.
+  function erreursDePartie(erreurs) {
+    const vus = idsRepondusAujourdhui();
+    const questions = [];
+    for (const q of erreurs || []) {
+      if (!rendable(q) || vus.has(q.id)) continue;
+      vus.add(q.id);
+      questions.push(q);
+      if (questions.length === SESSION_SIZE) break;
+    }
+    return questions;
+  }
+  function start(erreurs) {
     if (!window.findQuestionById || !window.startQuizFlow || !window.setSrsPool) {
       showToast?.('Chargement… réessaie dans un instant.');
       return false;                                              // rien consommé si lancement impossible
@@ -137,14 +149,19 @@ const RevShort = (() => {
     }
     sessionActive = true;
     nettoyerCarte();
-    const sel = selectSession(P, findQuestionById, dayStr(), idsRepondusAujourdhui());
-    if (sel.taille === 0) {
-      sessionActive = false;                                     // lancement annulé : rien verrouillé
-      showToast?.('Rien à réviser pour le moment 🎉 Joue une partie : tes erreurs reviendront ici au bon moment.');
+    let pool;
+    if (Array.isArray(erreurs)) {
+      pool = erreursDePartie(erreurs);
+    } else {
+      const sel = selectSession(P, findQuestionById, dayStr(), idsRepondusAujourdhui());
+      pool = [...sel.due, ...sel.recent].map(x => x.q);
+    }
+    const n = pool.length;
+    if (!n) {
+      sessionActive = false;
+      showToast?.('Rien à réviser pour le moment.');
       return false;
     }
-    const n = Math.min(SESSION_SIZE, sel.taille);
-    const pool = [...sel.due, ...sel.recent].map(x => x.q);      // déjà limité à 5 par selectSession
     if (n < SESSION_SIZE) showToast?.(`Session courte : ${n} question${n > 1 ? 's' : ''} à revoir aujourd'hui.`);
     window.setSrsPool(pool);
     try {
@@ -222,8 +239,28 @@ const RevShort = (() => {
   // ---- nettoyage (sortie, changement de mode) ------------------------------
   function dispose() { sessionActive = false; nettoyerCarte(); }
 
-  return { SESSION_SIZE, now, dayStr, dateValide, rendable, selectSession,
-           start, abandonner, onSessionEnd, dispose, marquerRepondu, succesSansFiche,
+  function renderLearned(profile) {
+    const host = document.getElementById('learnedList');
+    if (!host) return;
+    const cards = Object.values(profile.srs || {}).filter(card => card?.learned?.question && dateValide(card.due));
+    cards.sort((a,b) => a.due.localeCompare(b.due) || b.learned.at - a.learned.at);
+    host.replaceChildren();
+    if (!cards.length) {
+      host.textContent = 'Tes premières notions apparaîtront ici après une bonne réponse en révision.';
+      return;
+    }
+    const list = document.createElement('ul');
+    for (const card of cards.slice(0,5)) {
+      const item = document.createElement('li');
+      const date = new Date(card.due + 'T12:00:00').toLocaleDateString('fr-FR');
+      item.textContent = card.learned.question + ' — ' + (card.due <= dayStr() ? 'À revoir dès aujourd’hui' : 'À revoir le ' + date);
+      list.append(item);
+    }
+    host.append(list);
+  }
+
+  return { renderLearned, SESSION_SIZE, now, dayStr, dateValide, rendable, selectSession,
+           erreursDePartie, start, abandonner, onSessionEnd, dispose, marquerRepondu, succesSansFiche,
            _sessionActive: () => sessionActive };
 })();
 window.RevShort = RevShort;

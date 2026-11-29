@@ -3175,13 +3175,19 @@
       window.__revSession?.onAnswer?.(q.id); // Révisions courtes : une réponse comptabilisée une seule fois (appelé exactement une fois par réponse)
       if (ok) {
         const e = P.srs[q.id];
-        if (!e) { window.__revSession?.onSuccessNoCard?.(q.id); return; } // Révisions courtes : délégué — hors session courte, comportement antérieur (rien)
+        if (!e) window.__revSession?.onSuccessNoCard?.(q.id);
+        const card = P.srs[q.id];
+        if (!card) return;
+        if (Q.mode === 'Revision' && document.getElementById('scrQuiz').classList.contains('active')) {
+          card.learned = { question: q.question, at: Date.now() };
+        }
+        if (!e) return;
         const oldBox = e.box || 1;
         e.box = Math.min(5, (e.box || 1) + 1);
         e.due = todayStr(SRS_INTERVALS[e.box - 1]);
         if (oldBox < 3 && e.box >= 3) Motion.mastery(SRS_INTERVALS[e.box - 1]);
       } else {
-        P.srs[q.id] = { box: 1, due: todayStr(1) }; // toute erreur devient une fiche à revoir
+        P.srs[q.id] = { ...P.srs[q.id], box: 1, due: todayStr(1) }; // toute erreur devient une fiche à revoir
       }
     }
 
@@ -3962,6 +3968,7 @@
         window.CompanionEvents?.publish('reward:accessory-preview', { itemId: id });
         buyOrEquipHat(id);
       });
+      if (document.getElementById('scrProfile').classList.contains('active')) RevShort.renderLearned(P);
       Experience.profilePicker(AVATARS);
 
       const al = document.getElementById('achList');
@@ -5789,6 +5796,27 @@
         btnRes.onclick = () => { document.getElementById('scrResult').style.display = 'none'; const retry = [...Q.retryQueue]; Q.retryQueue = []; startQuizFlow(retry.length, 'Mastery', 'mistakes'); };
       } else {
         resTitle.textContent = 'Leçon terminée !'; resTitle.style.color = 'var(--orange)'; btnRes.textContent = 'Continuer'; btnRes.onclick = () => finishQuiz();
+      }
+
+      // Le joueur peut quitter le bilan ou retravailler les notions de cette partie.
+      document.getElementById('reviewRoundErrors')?.remove();
+      const missed = Q.mode === 'Revision' ? [] : RevShort.erreursDePartie(Q.retryQueue);
+      if (missed.length) {
+        if (btnRes.textContent === 'Réviser les erreurs') {
+          btnRes.textContent = 'Continuer';
+          btnRes.onclick = finishQuiz;
+        }
+        const review = document.createElement('button');
+        review.id = 'reviewRoundErrors';
+        review.className = 'modal-btn-ghost';
+        review.textContent = missed.length === 1 ? 'Revoir mon erreur' : 'Revoir mes erreurs (' + missed.length + ')';
+        review.onclick = () => {
+          if (RevShort.start(missed)) {
+            document.getElementById('scrResult').style.display = 'none';
+            review.remove();
+          }
+        };
+        btnRes.before(review);
       }
 
       const h = { mode: Q.mode, correct: Q.correct, total: totalAnswered, xp: Q.totalXP, acc: acc, date: new Date().toLocaleDateString('fr-FR') };
